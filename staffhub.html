@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StaffHub | Staff Management</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--light:#f3f6fb;--text:#172033;--muted:#64748b;--white:#fff;--border:#e5eaf2;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--light);color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:600}
+button.secondary{background:#e8eefc;color:#1e40af}button.danger{background:#fee2e2;color:#991b1b}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:white;margin:6px 0 12px}
+label{font-size:13px;font-weight:600;color:#334155}.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#172554,#2563eb)}
+.login-card{width:min(420px,100%);background:white;padding:32px;border-radius:18px;box-shadow:0 20px 60px #0f172a44}
+.brand{font-size:27px;font-weight:800;color:var(--navy);margin-bottom:8px}.sub{color:var(--muted);margin-bottom:24px;font-size:14px}
+.app{display:flex;min-height:100vh}.sidebar{width:245px;background:var(--navy);color:white;padding:24px 16px;flex-shrink:0}
+.sidebar .brand{color:white;padding:0 12px 22px}.nav-btn{display:block;width:100%;text-align:left;background:transparent;color:#dbeafe;margin:3px 0;padding:12px;border-radius:9px;font-weight:500}.nav-btn.active,.nav-btn:hover{background:#ffffff20;color:white}
+.main{flex:1;min-width:0}.topbar{height:70px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.content{padding:28px;max-width:1400px;margin:auto}.page-title{font-size:25px;margin:0 0 6px}.muted{color:var(--muted);font-size:14px}.top-actions{display:flex;align-items:center;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0}.card{background:white;border:1px solid var(--border);border-radius:13px;padding:19px;box-shadow:0 3px 12px #0f172a06}.stat-label{font-size:13px;color:var(--muted)}.stat-value{font-size:29px;font-weight:750;margin-top:9px}
+.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:20px;margin-top:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panel h3{margin:0}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--border);white-space:nowrap}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.pill{display:inline-block;padding:5px 9px;border-radius:30px;font-size:12px;background:#e0e7ff;color:#3730a3}.pill.good{background:#dcfce7;color:#166534}.pill.pending{background:#fef3c7;color:#92400e}.pill.bad{background:#fee2e2;color:#991b1b}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-grid .full{grid-column:1/-1}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar input{max-width:280px;margin:0}.empty{text-align:center;color:var(--muted);padding:28px}
+.toast{position:fixed;right:20px;bottom:20px;background:#172554;color:white;padding:13px 18px;border-radius:9px;box-shadow:0 8px 25px #0002;z-index:10}
+.menu-toggle{display:none;background:#e8eefc;color:#1e40af}
+@media(max-width:900px){.sidebar{width:205px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:20px}}
+@media(max-width:650px){.app{display:block}.sidebar{display:none;width:100%}.sidebar.open{display:block}.main{width:100%}.menu-toggle{display:inline-block}.topbar{padding:0 15px}.content{padding:17px}.grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.topbar .muted{display:none}}
+</style>
+</head>
+<body>
+<section id="loginScreen" class="login-wrap">
+ <form class="login-card" id="loginForm">
+  <div class="brand">StaffHub</div><div class="sub">Staff management made simple</div>
+  <label for="loginUser">Username</label><input id="loginUser" required placeholder="Enter username" autocomplete="username">
+  <label for="loginPass">Password</label><input id="loginPass" type="password" required placeholder="Enter password" autocomplete="current-password">
+  <label for="loginRole">Login as</label><select id="loginRole"><option value="admin">Admin</option><option value="staff">Staff</option></select>
+  <button style="width:100%;margin-top:5px">Sign in</button>
+  <p class="muted" style="margin:16px 0 0">Demo: admin / admin123 · staff / staff123</p>
+  <p class="muted">Demo login only. Connect a secure backend before real deployment.</p>
+ </form>
+</section>
+<div id="app" class="app hidden">
+ <aside id="sidebar" class="sidebar">
+  <div class="brand">StaffHub</div>
+  <button class="nav-btn active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+  <button class="nav-btn" data-page="employees">♙ &nbsp; Employee Details</button>
+  <button class="nav-btn" data-page="attendance">◷ &nbsp; Attendance</button>
+  <button class="nav-btn" data-page="leaves">▤ &nbsp; Leave Management</button>
+  <button class="nav-btn" data-page="tasks">✓ &nbsp; Task Management</button>
+  <button class="nav-btn" data-page="profile">◎ &nbsp; My Profile</button>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div class="top-actions"><button class="menu-toggle" id="menuToggle">☰</button><strong id="welcome">Welcome</strong></div><div class="top-actions"><span class="muted" id="roleLabel"></span><button class="secondary" id="logoutBtn">Log out</button></div></header>
+  <div class="content" id="pageContent"></div>
+ </main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script>
+const KEY='staffhub_demo_data_v1';
+const starter={
+ employees:[
+  {id:1,name:'Aarav Kumar',email:'aarav@example.com',phone:'9876543210',department:'Engineering',role:'Developer',status:'Active'},
+  {id:2,name:'Diya Sharma',email:'diya@example.com',phone:'9876543211',department:'Human Resources',role:'HR Executive',status:'Active'},
+  {id:3,name:'Rohan Das',email:'rohan@example.com',phone:'9876543212',department:'Design',role:'UI Designer',status:'Active'}
+ ],
+ attendance:[],leaves:[{id:1,employee:'Diya Sharma',type:'Casual Leave',from:'2026-11-27',to:'2026-11-28',reason:'Personal work',status:'Pending'}],
+ tasks:[{id:1,title:'Prepare monthly report',assigned:'Aarav Kumar',due:'2026-11-30',priority:'Medium',status:'In Progress'}]
+};
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||structuredClone(starter)}catch(e){data=JSON.parse(JSON.stringify(starter))}
+let currentUser=null,currentRole='staff',page='dashboard';
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2300)}
+function isAdmin(){return currentRole==='admin'}
+function go(p){page=p;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('sidebar').classList.remove('open');render()}
+function shell(title,desc,body){$('pageContent').innerHTML=`<h1 class="page-title">${title}</h1><div class="muted">${desc}</div>${body}`}
+function stat(label,value){return `<div class="card"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`}
+function table(headers,rows){return `<div class="table-wrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${headers.length}" class="empty">No records found</td></tr>`}</tbody></table></div>`}
+function render(){
+ const name=currentUser||'Staff';$('welcome').textContent='Welcome, '+name;$('roleLabel').textContent=isAdmin()?'Administrator':'Staff account';
+ const admin=isAdmin();
+ if(page==='dashboard'){
+  const present=data.attendance.filter(a=>a.date===today()&&a.status==='Present').length;
+  shell('Dashboard','Overview of your staff workspace',`<div class="grid">${stat('Total employees',data.employees.length)}${stat('Present today',present)}${stat('Pending leave requests',data.leaves.filter(x=>x.status==='Pending').length)}${stat('Open tasks',data.tasks.filter(x=>x.status!=='Completed').length)}</div>
+  <div class="panel"><div class="panel-head"><h3>Quick actions</h3></div><div class="toolbar"><button onclick="go('attendance')">Mark attendance</button><button class="secondary" onclick="go('leaves')">View leave requests</button><button class="secondary" onclick="go('tasks')">View tasks</button></div></div>
+  <div class="panel"><div class="panel-head"><h3>Recent tasks</h3></div>${table(['Task','Assigned to','Due date','Status'],data.tasks.slice(-5).map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.assigned)}</td><td>${esc(t.due)}</td><td><span class="pill">${esc(t.status)}</span></td></tr>`).join(''))}</div>`);
+ }else if(page==='employees'){
+  let rows=data.employees.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.email)}</td><td>${esc(e.department)}</td><td>${esc(e.role)}</td><td><span class="pill good">${esc(e.status)}</span></td><td>${admin?`<button class="danger" onclick="deleteEmployee(${e.id})">Delete</button>`:'—'}</td></tr>`).join('');
+  shell('Employee Details','Directory of staff members',`${admin?`<div class="panel"><div class="panel-head"><h3>Add employee</h3></div><form id="employeeForm" class="form-grid"><div><label>Full name</label><input name="name" required></div><div><label>Email</label><input name="email" type="email" required></div><div><label>Phone</label><input name="phone"></div><div><label>Department</label><input name="department" required></div><div><label>Job role</label><input name="role" required></div><div><label>Status</label><select name="status"><option>Active</option><option>Inactive</option></select></div><div class="full"><button>Add employee</button></div></form></div>`:''}<div class="panel"><div class="panel-head"><h3>Staff directory</h3><span class="muted">${data.employees.length} members</span></div>${table(['Name','Email','Department','Role','Status','Action'],rows)}</div>`);
+  $('employeeForm')?.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));data.employees.push({id:Date.now(),...f});save();render();toast('Employee added')});
+ }else if(page==='attendance'){
+  const mine=data.attendance.filter(a=>admin||a.employee===currentUser);
+  shell('Attendance','Daily attendance records',`<div class="panel"><div class="panel-head"><h3>Mark attendance</h3></div><form id="attendanceForm" class="form-grid"><div><label>Employee</label><select name="employee" ${admin?'':'disabled'}>${(admin?data.employees:data.employees.filter(e=>e.name===currentUser)).map(e=>`<option>${esc(e.name)}</option>`).join('')}</select></div><div><label>Date</label><input type="date" name="date" value="${today()}" required></div><div><label>Status</label><select name="status"><option>Present</option><option>Absent</option><option>Work from home</option></select></div><div class="full"><button>Save attendance</button></div></form></div><div class="panel"><h3 style="margin-bottom:14px">Attendance history</h3>${table(['Employee','Date','Status'],mine.map(a=>`<tr><td>${esc(a.employee)}</td><td>${esc(a.date)}</td><td><span class="pill ${a.status==='Present'?'good':''}">${esc(a.status)}</span></td></tr>`).join(''))}</div>`);
+  $('attendanceForm').addEventListener('submit',e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));if(!admin)f.employee=currentUser;let old=data.attendance.find(a=>a.employee===f.employee&&a.date===f.date);if(old)old.status=f.status;else data.attendance.push({id:Date.now(),...f});save();render();toast('Attendance saved')});
+ }else if(page==='leaves'){
+  let rows=data.leaves.filter(l=>admin||l.employee===currentUser).map(l=>`<tr><td>${esc(l.employee)}</td><td>${esc(l.type)}</td><td>${esc(l.from)} – ${esc(l.to)}</td><td>${esc(l.reason)}</td><td><span class="pill ${l.status==='Approved'?'good':l.status==='Rejected'?'bad':'pending'}">${esc(l.status)}</span></td><td>${admin&&l.status==='Pending'?`<button onclick="leaveAction(${l.id},'Approved')">Approve</button> <button class="danger" onclick="leaveAction(${l.id},'Rejected')">Reject</button>`:'—'}</td></tr>`).join('');
+  shell('Leave Management','Apply for leave and track request status',`<div class="panel"><h3 style="margin-bottom:14px">Apply for leave</h3><form id="leaveForm" class="form-grid"><div><label>Leave type</label><select name="type"><option>Casual Leave</option><option>Sick Leave</option><option>Earned Leave</option></select></div><div><label>From</label><input type="date" name="from" required></div><div><label>To</label><input type="date" name="to" required></div><div><label>Reason</label><input name="reason" required></div><div class="full"><button>Submit request</button></div></form></div><div class="panel"><h3 style="margin-bottom:14px">Leave requests</h3>${table(['Employee','Type','Dates','Reason','Status','Action'],rows)}</div>`);
+  $('leaveForm').addEventListener('submit',e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));if(f.to<f.from){toast('End date must be after start date');return}data.leaves.push({id:Date.now(),employee:currentUser,...f,status:'Pending'});save();render();toast('Leave request submitted')});
+ }else if(page==='tasks'){
+  let rows=data.tasks.filter(t=>admin||t.assigned===currentUser).map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.assigned)}</td><td>${esc(t.due)}</td><td>${esc(t.priority)}</td><td><span class="pill">${esc(t.status)}</span></td><td><select aria-label="Update task status" onchange="taskStatus(${t.id},this.value)"><option ${t.status==='Not Started'?'selected':''}>Not Started</option><option ${t.status==='In Progress'?'selected':''}>In Progress</option><option ${t.status==='Completed'?'selected':''}>Completed</option></select></td></tr>`).join('');
+  shell('Task Management','Assign and track work progress',`${admin?`<div class="panel"><h3 style="margin-bottom:14px">Create task</h3><form id="taskForm" class="form-grid"><div><label>Task title</label><input name="title" required></div><div><label>Assign to</label><select name="assigned">${data.employees.map(e=>`<option>${esc(e.name)}</option>`).join('')}</select></div><div><label>Due date</label><input type="date" name="due" required></div><div><label>Priority</label><select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div><div class="full"><button>Create task</button></div></form></div>`:''}<div class="panel"><h3 style="margin-bottom:14px">Tasks</h3>${table(['Task','Assigned to','Due date','Priority','Status','Update status'],rows)}</div>`);
+  $('taskForm')?.addEventListener('submit',e=>{e.preventDefault();data.tasks.push({id:Date.now(),...Object.fromEntries(new FormData(e.target)),status:'Not Started'});save();render();toast('Task created')});
+ }else if(page==='profile'){
+  const emp=data.employees.find(e=>e.name===currentUser);
+  shell('My Profile','Your staff account information',`<div class="panel" style="max-width:650px"><h3 style="margin-bottom:16px">${esc(currentUser)}</h3>${emp?`<p><b>Email:</b> ${esc(emp.email)}</p><p><b>Phone:</b> ${esc(emp.phone||'Not provided')}</p><p><b>Department:</b> ${esc(emp.department)}</p><p><b>Role:</b> ${esc(emp.role)}</p><p><b>Status:</b> ${esc(emp.status)}</p>`:`<p class="muted">Demo staff profile. Add this account to the employee directory to show more details.</p>`}</div>`);
+ }
+}
+window.deleteEmployee=id=>{if(confirm('Delete this employee?')){data.employees=data.employees.filter(e=>e.id!==id);save();render();toast('Employee deleted')}};
+window.leaveAction=(id,status)=>{let l=data.leaves.find(x=>x.id===id);if(l){l.status=status;save();render();toast('Leave '+status.toLowerCase())}};
+window.taskStatus=(id,status)=>{let t=data.tasks.find(x=>x.id===id);if(t){t.status=status;save();toast('Task status updated')}};
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();const u=$('loginUser').value.trim(),p=$('loginPass').value,r=$('loginRole').value;const valid=(r==='admin'&&u==='admin'&&p==='admin123')||(r==='staff'&&u==='staff'&&p==='staff123');if(!valid){toast('Invalid demo username or password');return}currentUser=r==='admin'?'Admin':(data.employees[0]?.name||'Staff');currentRole=r;$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('hidden',r==='staff'&&b.dataset.page==='employees'));go('dashboard')});
+$('logoutBtn').addEventListener('click',()=>{currentUser=null;$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');$('loginForm').reset()});
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+$('menuToggle').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+</script>
+</body>
+</html>
